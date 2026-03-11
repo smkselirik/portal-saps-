@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Portal Markah SMK Selirik 2026</title>
+
+<style>
+
+body{
+font-family:Segoe UI;
+margin:0;
+background:linear-gradient(135deg,#dbeafe,#e0f2fe,#c7d2fe);
+}
+
+header{
+background:#1e3a8a;
+color:white;
+padding:20px;
+text-align:center;
+position:relative;
+}
+
+header:after{
+content:"";
+position:absolute;
+width:100%;
+height:100%;
+top:0;
+left:0;
+background-image:radial-gradient(gold 1px, transparent 1px);
+opacity:0.2;
+}
+
+.logo{
+height:70px;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+margin-bottom:20px;
+}
+
+select,input{
+padding:10px;
+margin:5px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+background:#2563eb;
+color:white;
+border:none;
+padding:10px 15px;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1d4ed8;
+}
+
+.table{
+width:100%;
+border-collapse:collapse;
+}
+
+.table th,.table td{
+padding:10px;
+border-bottom:1px solid #ddd;
+}
+
+.grade{
+font-weight:bold;
+width:40px;
+text-align:center;
+}
+
+.thbtn{
+background:#ef4444;
+}
+
+footer{
+background:#1e3a8a;
+color:white;
+text-align:center;
+padding:10px;
+}
+
+@media(max-width:700px){
+
+.table th:nth-child(3){
+display:none;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<img src="https://i.ibb.co/VYSKMXf1/Logo-Selirik.png" class="logo">
+
+<h2>SMK SELIRIK, KAPIT</h2>
+<h3>Portal Kemasukan Markah Peperiksaan 2026</h3>
+
+</header>
+
+
+<div class="container">
+
+<div class="card">
+
+<h3>Pilihan Subjek & Kelas</h3>
+
+<select id="subjek">
+<option>Bahasa Melayu</option>
+<option>Bahasa Inggeris</option>
+<option>Sejarah</option>
+<option>Matematik</option>
+<option>Pendidikan Moral</option>
+<option>Sains</option>
+<option>Sains Komputer</option>
+<option>Reka Cipta</option>
+<option>Pendidikan Seni Visual</option>
+<option>Bahasa Iban</option>
+<option>Pengajian Perniagaan</option>
+<option>Biology</option>
+<option>Physics</option>
+<option>Chemistry</option>
+<option>Additional Mathematics</option>
+<option>Kimpalan Arka dan Gas</option>
+<option>PJK</option>
+</select>
+
+<select id="kelas">
+
+<option>4ST1</option>
+<option>4ST2</option>
+<option>4ST3</option>
+<option>4A1</option>
+<option>4A2</option>
+<option>4A3</option>
+<option>4A4</option>
+<option>4SN</option>
+<option>4KAG</option>
+
+</select>
+
+<button onclick="loadStudents()">Papar Pelajar</button>
+
+</div>
+
+
+<div class="card">
+
+<table class="table" id="studentTable">
+
+<thead>
+
+<tr>
+
+<th>Nama Pelajar</th>
+<th>Markah</th>
+<th>Gred</th>
+<th>TH</th>
+
+</tr>
+
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+<br>
+
+<button onclick="submitMarks()">Simpan & Hantar</button>
+
+</div>
+
+
+<div class="card">
+
+<h3>Dashboard Rekod Markah</h3>
+
+<button onclick="showRecords()">Semak Rekod</button>
+
+<table class="table" id="recordTable"></table>
+
+</div>
+
+</div>
+
+
+<footer>
+
+Hakcipta NDJE@Selirik, Kapit 2026
+
+</footer>
+
+
+
+<script>
+
+const sheetURL="https://docs.google.com/spreadsheets/d/e/2PACX-1vR831uDWcPfxf9zOj-mekolv_DMkdsYRMdVsxoLcKqwL88z-tetvP57ti5wB5M2dYIXYVZf9eX7R6Q8/pub?gid=1615224868&single=true&output=csv"
+
+const submitURL="https://script.google.com/macros/s/AKfycbztn63Bhbjl6EKwvVFadcYNY3jzA0Nuty-_veEYQBkLenytXxQWZY5h7GweO3maDLn0/exec"
+
+let students=[]
+
+function loadStudents(){
+
+const kelas=document.getElementById("kelas").value
+
+fetch(sheetURL)
+.then(res=>res.text())
+.then(data=>{
+
+const rows=data.split("\n").slice(1)
+
+students=[]
+
+rows.forEach(r=>{
+
+let col=r.split(",")
+
+if(col[3]==kelas){
+
+students.push({
+
+nama:col[2],
+kelas:col[3]
+
+})
+
+}
+
+})
+
+renderStudents()
+
+})
+
+}
+
+
+
+function renderStudents(){
+
+const tbody=document.querySelector("#studentTable tbody")
+
+tbody.innerHTML=""
+
+students.forEach((s,i)=>{
+
+tbody.innerHTML+=`
+
+<tr>
+
+<td>${s.nama}</td>
+
+<td>
+<input type="number" id="m${i}" oninput="calcGrade(${i})">
+</td>
+
+<td class="grade" id="g${i}"></td>
+
+<td>
+<button class="thbtn" onclick="setTH(${i})">TH</button>
+</td>
+
+</tr>
+
+`
+
+})
+
+}
+
+
+
+function calcGrade(i){
+
+let m=document.getElementById("m"+i).value
+let g=""
+
+if(m>=90)g="A+"
+else if(m>=80)g="A"
+else if(m>=70)g="A-"
+else if(m>=65)g="B+"
+else if(m>=60)g="B"
+else if(m>=55)g="C+"
+else if(m>=50)g="C"
+else if(m>=45)g="D"
+else if(m>=40)g="E"
+else g="G"
+
+document.getElementById("g"+i).innerText=g
+
+}
+
+
+
+function setTH(i){
+
+document.getElementById("m"+i).value="TH"
+document.getElementById("g"+i).innerText="TH"
+
+}
+
+
+
+function submitMarks(){
+
+const subjek=document.getElementById("subjek").value
+const kelas=document.getElementById("kelas").value
+
+students.forEach((s,i)=>{
+
+let mark=document.getElementById("m"+i).value
+let grade=document.getElementById("g"+i).innerText
+
+let data={
+nama:s.nama,
+kelas:kelas,
+subjek:subjek,
+markah:mark,
+gred:grade
+}
+
+fetch(submitURL,{
+method:"POST",
+body:JSON.stringify(data)
+})
+
+saveLocal(data)
+
+})
+
+alert("Markah berjaya dihantar")
+
+}
+
+
+
+function saveLocal(data){
+
+let rec=JSON.parse(localStorage.getItem("rekod")||"[]")
+
+rec.push(data)
+
+localStorage.setItem("rekod",JSON.stringify(rec))
+
+}
+
+
+
+function showRecords(){
+
+let rec=JSON.parse(localStorage.getItem("rekod")||"[]")
+
+let html="<tr><th>Nama</th><th>Kelas</th><th>Subjek</th><th>Markah</th><th>Gred</th></tr>"
+
+rec.forEach(r=>{
+
+html+=`<tr>
+
+<td>${r.nama}</td>
+<td>${r.kelas}</td>
+<td>${r.subjek}</td>
+<td>${r.markah}</td>
+<td>${r.gred}</td>
+
+</tr>`
+
+})
+
+document.getElementById("recordTable").innerHTML=html
+
+}
+
+
+
+document.addEventListener("keydown",function(e){
+
+if(e.key==="Enter"){
+
+submitMarks()
+
+}
+
+})
+
+</script>
+
+</body>
+</html>
